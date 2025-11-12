@@ -1,6 +1,4 @@
-import { Plus } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import type { Task } from "../../lib/type";
+import type { Task } from "../../type/task";
 import TaskItem from "../../components/task/task-item";
 
 function TaskList({tasks}: {tasks: Task[]}) {

@@ -1,12 +1,12 @@
 import { Search, X } from "lucide-react";
 import { Input } from "../ui/input";
 interface SearchBarProps {
-  value: string
-  onChange: (value: string) => void
+  value: string;
+  onChange: (value: string) => void;
 }
 function SearchBar({ value, onChange }: SearchBarProps) {
-    return (
-         <div className="relative">
+  return (
+    <div className="relative">
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         placeholder="Search tasks by name or description..."
@@ -24,6 +24,6 @@ function SearchBar({ value, onChange }: SearchBarProps) {
         </button>
       )}
     </div>
-    );
+  );
 }
 export default SearchBar;

@@ -13,58 +13,43 @@ import {
 } from "../../components/ui/form";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import type { Task } from "../../lib/type";
+import type { Task } from "../../type/task";
 import { useTaskStore } from "../../store/taskStore";
 import { addTaskAPI } from "../../api/task-service";
-import { toast } from "sonner";
 import { useState } from "react";
 import { Spinner } from "../../components/ui/spinner";
-interface AddTaskFormValues {
-    title: string;
-    description?: string;
-    endDate?: string;
-}
-
+import type { GeneralApiResponse } from "../../type/common";
+import { toastError, toastSuccess } from "../../context/toast/toast-context";
 function AddTask() {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const { addTask } = useTaskStore();
-    const form = useForm<AddTaskFormValues>({
+    const form = useForm<Task>({
         defaultValues: {
             title: "",
             description: "",
-            endDate: "",
+            endDate: new Date(),
         },
         mode: "onChange",
         reValidateMode: "onChange",
     });
-    const onSubmit = async (values: AddTaskFormValues) => {
-        try {
-            setIsLoading(true);
-            const newTask: Task = {
-                id: Date.now().toString(),
-                title: values.title,
-                description: values.description,
-                endDate: values.endDate ? new Date(values.endDate) : undefined,
-                status: "pending",
-            };
-            const res = await addTaskAPI(newTask);
-            if (res?.success || res?.statusCode === 201) {
-                addTask(res.data || newTask);
-
-            } else {
-                toast.error(res?.message || "Failed to create task");
-            }
-        } catch (error) {
-            console.error(error);
-            toast.error("Something went wrong while adding the task");
+    const onSubmit = async (values: Task) => {
+      try{
+        setIsLoading(true);
+        const saveTask:GeneralApiResponse=await addTaskAPI(values);
+        if(!saveTask?.success){
+            return toastError(saveTask?.message);
         }
-        finally {
-            setIsLoading(false);
-        }
+        addTask(saveTask?.data as Task);
+        toastSuccess(saveTask?.message || "Task added successfully");
+        form.reset();
+      }
+      finally{
+        setIsLoading(false);
+      }
     };
     return (
-        <main className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/5">
+        <main>
             <div className="container mx-auto max-w-2xl px-4 py-12">
                 <div className=" w-full">
                     <Button variant="ghost" className="mb-8 gap-2 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
@@ -78,7 +63,7 @@ function AddTask() {
                     <p className="text-muted-foreground">Add a new task with details and deadline</p>
                 </div>
 
-                <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+                <div className="rounded-lg bg-card p-6 shadow-sm">
                     <Form {...form}>
                         <form
                             onSubmit={form.handleSubmit(onSubmit)}
@@ -116,10 +101,10 @@ function AddTask() {
                             <FormField
                                 control={form.control}
                                 name="endDate"
-                                rules={{ required: "End date is required" }}
+                                rules={{ required: "Due date is required" }}
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>End Date</FormLabel>
+                                        <FormLabel>Due Date</FormLabel>
                                         <FormControl>
                                             <Input
                                                 {...field}
@@ -132,7 +117,7 @@ function AddTask() {
                                 )}
                             />
                             <div className="flex gap-3 pt-4">
-                                <Button type="submit" className="flex-1 bg-[#5f5cdc]">
+                                <Button type="submit" className="flex-1 bg-[#5f5cdc]" disabled={isLoading}>
                                     {isLoading ? (
                                         <div className="flex items-center gap-2">
                                             <Spinner className="h-4 w-4" /> Adding Task...
@@ -146,6 +131,7 @@ function AddTask() {
                                     variant="outline"
                                     className="flex-1 bg-transparent"
                                     onClick={() => navigate("/")}
+                                    disabled={isLoading}
                                 >
                                     Cancel
                                 </Button>

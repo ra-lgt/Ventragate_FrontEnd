@@ -1,16 +1,14 @@
-import { useState } from 'react'
-import './App.css'
-import AppRoutes from './routes/approutes'
+import "./App.css";
+import AppRoutes from "./routes/approutes";
+import { ToastProvider } from "./context/toast/toast-context";
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
-    <>
-    <AppRoutes />
-
-    </>
-  )
+    <ToastProvider>
+      <AppRoutes />
+    </ToastProvider>
+  );
 }
 
-export default App
+export default App;
