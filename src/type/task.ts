@@ -4,7 +4,7 @@ export interface Task {
   id: string
   title: string
   description?: string
-  endDate?: Date
+  endDate?: string
   status: TaskStatus
   createdAt?: Date
   updatedAt?: Date

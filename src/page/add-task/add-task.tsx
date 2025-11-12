@@ -28,7 +28,7 @@ function AddTask() {
         defaultValues: {
             title: "",
             description: "",
-            endDate: new Date(),
+            endDate: "",
         },
         mode: "onChange",
         reValidateMode: "onChange",
@@ -104,7 +104,8 @@ function AddTask() {
                                 rules={{ required: "Due date is required" }}
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Due Date</FormLabel>
+                                        
+                                        <FormLabel>Due Date <span className="text-destructive">*</span></FormLabel>
                                         <FormControl>
                                             <Input
                                                 {...field}
